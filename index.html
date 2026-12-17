@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cérebro</title>
-<!-- Cérebro digital · protótipo v0.7 · 01/12/2026 · leitura e edição de .md · arquivo único, sem dependências externas -->
+<!-- Cérebro digital · protótipo v0.8 · 17/12/2026 (Fila para IA, botão Manual) · leitura e edição de .md · arquivo único, sem dependências externas -->
 <style>
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
@@ -182,6 +182,32 @@ a.btn{text-decoration:none}
 .qt-imgs:empty{display:none}
 .qt-img{position:relative;width:72px;height:54px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .qt-img img{width:100%;height:100%;object-fit:cover;display:block}
+.qt-img.qt-doc{width:auto;max-width:200px;display:flex;align-items:center;padding:0 26px 0 10px;background:var(--hover);font-size:12px}
+.qt-img.qt-doc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcomp{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px 16px;box-shadow:var(--shadow);margin-bottom:18px;display:flex;flex-direction:column;gap:8px}
+.fcomp:focus-within{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.fcomp.drop{border-color:var(--accent);border-style:dashed}
+.fcomp textarea{border:0;outline:none;background:transparent;resize:none;font:inherit;font-size:15px;line-height:1.5;color:var(--text);min-height:58px}
+.fcomp-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fcomp-b .fc-add{width:34px;padding:0;justify-content:center;border-radius:50%}
+.fcomp-b input[name=p]{border:0;outline:none;background:var(--hover);border-radius:9px;padding:0 10px;font-size:13px;height:34px;width:230px;color:var(--text)}
+.fcomp-b .sp,.fc-acts .sp{flex:1}
+.fcomp-b small{font-size:11.5px}
+.fila-list{display:flex;flex-direction:column;gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.fcard.sent{opacity:.72}
+.fc-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.fc-h span{display:inline-flex;gap:5px;align-items:center}
+.fc-s{color:var(--d-estado,#2f9e6a)}
+.fc-x{white-space:pre-wrap;font-size:14.5px;line-height:1.55}
+.fc-a{display:flex;gap:10px;flex-wrap:wrap}
+.fc-f{display:flex;flex-direction:column;gap:6px;width:200px}
+.fc-img{border-radius:9px;overflow:hidden;border:1px solid var(--line);max-height:150px}
+.fc-img img{width:100%;display:block}
+.fc-doc{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--hover);font-size:12.5px;word-break:break-all}
+.fc-fa{display:flex;gap:6px}
+.fc-fa .btn.sm{height:28px;font-size:12px;padding:0 9px}
+.fc-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qt-img button{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer}
 .titem .md img{max-width:260px;display:block;margin-top:6px}
 .pmap{height:150px;margin:-16px -16px 4px;border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 1px 1px,var(--dots) 1px,transparent 0) 0 0/16px 16px,var(--panel-2)}
@@ -633,6 +659,7 @@ a.tag{display:inline-block;padding:0 8px;border-radius:99px;background:var(--acc
     <button class="rbtn" data-go="canvases" data-tip="Canvas" data-rail="canvases"></button>
     <button class="rbtn" data-go="places" data-tip="Locais" data-rail="places"></button>
     <button class="rbtn" data-go="tasks" data-tip="Tarefas" data-rail="tasks"></button>
+    <button class="rbtn" data-go="fila" data-tip="Fila para IA" data-rail="fila"></button>
     <button class="rbtn" data-go="sheets" data-tip="Planilhas" data-rail="sheets"></button>
     <button class="rbtn" data-go="hours" data-tip="Horas e desempenho" data-rail="hours"></button>
     <button class="rbtn" data-act="search" data-tip="Buscar (Ctrl K)" data-rail="search"></button>
@@ -640,6 +667,7 @@ a.tag{display:inline-block;padding:0 8px;border-radius:99px;background:var(--acc
     <button class="rbtn" data-act="theme" data-tip="Tema claro/escuro" id="themeBtn"></button>
     <button class="rbtn" data-act="reload" data-tip="Recarregar a pasta" data-rail="reload"></button>
     <button class="rbtn" data-act="switch" data-tip="Trocar de pasta" data-rail="switch"></button>
+    <button class="rbtn" data-act="manual" data-tip="Manual do Cérebro" data-rail="manual"></button>
   </nav>
   <aside class="side">
     <div class="side-head">
@@ -727,6 +755,7 @@ const ICONS={
  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  map:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
+ send:'<path d="M20.5 3.5 10 14"/><path d="M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/>',
  copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
  clip:'<path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>',
@@ -753,7 +782,8 @@ let DOMAINS=BASE_DOMAINS.slice();
 const domCache=new Map();
 /* cerebro.config.json (opcional, na raiz do cofre):
    {"areas":[{"id":"x","nome":"Nome","cor":"#hex","corEscura":"#hex","icone":"shield","pastas":["01_Projetos/Algo"]}],
-    "tarefas":"00_Entrada/Tarefas.md","protegidas":["Originais"],"atualizarSegundos":30} */
+    "tarefas":"00_Entrada/Tarefas.md","filaIA":"00_Entrada/Fila para IA.md","caminhoCofre":"C:\\Users\\voce\\Cofre",
+    "protegidas":["Originais"],"atualizarSegundos":30} */
 const CFG_DEFAULT={areas:[],tarefas:'',horas:'',tarefasIgnorar:['05_Modelos'],protegidas:['Originais','Recebidos do Drive','Código recebido'],atualizarSegundos:30};
 let S_CFG={...CFG_DEFAULT};
 function applyConfig(raw){let c={};try{c=raw?JSON.parse(raw):{};}catch(e){toast('cerebro.config.json com erro: '+e.message);}
@@ -1124,12 +1154,13 @@ function render(){hidePreview();killGraphs();const {view,arg}=S.cur;const v=$('#
   else if(view==='folder')viewFolder(v,arg.folder);
   else if(view==='graph')viewGraph(v);
   else if(view==='tasks')viewTasks(v);
+  else if(view==='fila')viewFila(v);
   else{if(view!=='home')S.cur={view:'home',arg:null};viewHome(v);}
   if(view!=='note')v.scrollTop=0;
   crumbs();renderTree();
   if(view==='note'){if(!SOLO)store.set('last:'+S.vault,arg.path);if(SOLO){const n=S.notes.get(arg.path);if(n)document.title=n.name+' — Cérebro';}}}
 function crumbs(){const {view,arg}=S.cur;const c=$('#crumbs');const sep=icon('chev',14);
-  const titles={home:'Início',graph:'Grafo de conexões',tasks:'Tarefas',canvases:'Canvas',places:'Locais',hours:'Horas e desempenho'};
+  const titles={home:'Início',graph:'Grafo de conexões',tasks:'Tarefas',fila:'Fila para IA',canvases:'Canvas',places:'Locais',hours:'Horas e desempenho'};
   if(view==='note'||view==='folder'||view==='canvas'||view==='file'){const p=view==='folder'?arg.folder:arg.path;const segs=p.split('/');let last=segs.pop();
     if(view!=='folder')last=last.replace(/\.(md|canvas)$/i,'');
     let acc='';c.innerHTML=`<button data-go="home">${icon('home',15)}</button>`+segs.map(s=>{acc+=(acc?'/':'')+s;return `${sep}<button data-go="folder" data-folder="${esc(acc)}">${esc(prettyFolder(s))}</button>`;}).join('')+`${sep}<span class="cur">${esc(view==='folder'?prettyFolder(last):last)}</span>`;}
@@ -1602,6 +1633,83 @@ async function addQuickTask(form){const t=form.elements.t.value.trim();const fil
     let mt=Date.now();if(!S.demo){if(cur!=null)await pushHist(path,cur);const fh=await writeFile(path,nt);mt=(await fh.getFile()).lastModified;}
     applyText(path,nt,mt);keepScroll(render);setTimeout(()=>$('.qtask input[name=t]')?.focus(),0);toast(`Tarefa adicionada em ${path.replace(/\.md$/,'')}.`);}
   catch(e){toast('Não foi possível adicionar: '+e.message);}}
+/* ================= fila para IA ================= */
+function absPath(p){const r=String(S_CFG.caminhoCofre||'').trim().replace(/[\\/]+$/,'');return (r||S.vault)+'\\'+String(p).replace(/\//g,'\\');}
+function nowStamp(){const d=new Date(),pd=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${pd(d.getMonth()+1)}-${pd(d.getDate())} ${pd(d.getHours())}:${pd(d.getMinutes())}`;}
+const fmtStamp=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}`:s;};
+function filaPath(){const top=[...new Set([...S.notes.keys()].filter(p=>p.includes('/')).map(p=>p.split('/')[0]))].find(s=>/^00[_ ]/.test(s));
+  let p=String(S_CFG.filaIA||'').trim().replace(/^\/+/,'');if(p&&!/\.md$/i.test(p))p+='.md';return p||((top?top+'/':'')+'Fila para IA.md');}
+const FILA_HEAD=/^## (\d{4}-\d{2}-\d{2} \d{2}:\d{2})(.*)$/;
+function parseFila(raw){const ls=String(raw||'').split(/\r?\n/);const out=[];let cur=null;
+  ls.forEach((L,i)=>{const h=L.match(FILA_HEAD);if(h){cur={line:i,head:L,stamp:h[1],rest:h[2],body:[]};out.push(cur);return;}if(/^#{1,2} /.test(L)){cur=null;return;}if(cur)cur.body.push(L);});
+  return out.map(it=>{const pm=it.rest.match(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/);const sm=it.rest.match(/enviado\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2})/i);const att=[],txt=[];
+    for(const L of it.body){const e=[...L.matchAll(/!\[\[([^\]]+)\]\]/g)];if(e.length&&!L.replace(/!\[\[[^\]]+\]\]/g,'').trim())e.forEach(x=>att.push(x[1].split('|')[0].trim()));else txt.push(L.replace(/^\\(#)/,'$1'));}
+    return {...it,sent:/·\s*enviado/i.test(it.rest),proj:pm?pm[1].trim():'',sentAt:sm?sm[1]:'',att,text:txt.join('\n').trim()};});}
+async function filaWrite(fn,okMsg){const path=filaPath();
+  if(!canWrite()){toast('Abra a pasta pelo botão "Abrir pasta do cofre" para usar a fila.');return false;}if(!await ensureWrite())return false;
+  if(S.editing&&S.editing.path===path){toast('A nota da fila está em edição. Salve antes.');return false;}
+  try{let cur=S.demo?(S.notes.get(path)?.raw??null):null;if(!S.demo&&await exists(path)){const fh=await fileHandle(path,false);cur=await (await fh.getFile()).text();}
+    const nt=await fn(cur,path);if(nt==null)return false;
+    let mt=Date.now();if(!S.demo){if(cur!=null)await pushHist(path,cur);const fh=await writeFile(path,nt);mt=(await fh.getFile()).lastModified;}
+    applyText(path,nt,mt);keepScroll(render);if(okMsg)toast(okMsg);return true;}
+  catch(e){toast('Não foi possível gravar a fila: '+e.message);return false;}}
+function filaComposerHtml(){return `<form class="fcomp" autocomplete="off"><textarea name="t" rows="2" placeholder="O que você precisa mandar para a IA depois? Cole prints com Ctrl+V, arraste arquivos ou use o +."></textarea><div class="qt-imgs"></div>
+  <div class="fcomp-b"><button type="button" class="btn sm fc-add" data-fadd title="Anexar arquivos (imagens, PDF, DWG…)">${icon('plus',17)}</button><input type="file" multiple hidden>
+  <input name="p" list="fcnotes" placeholder="Projeto ou conversa (opcional)" title="Liga o pedido a uma nota"><datalist id="fcnotes">${[...S.notes.values()].slice(0,600).map(n=>`<option value="${esc(n.name)}">`).join('')}</datalist>
+  <span class="sp"></span><small class="muted">Enter guarda · Shift+Enter nova linha</small><button class="btn sm primary">${icon('send',15)} Guardar na fila</button></div></form>`;}
+function bindFila(v){const form=$('.fcomp',v);if(!form)return;form._files=[];const ta=form.elements.t,fi=$('input[type=file]',form);
+  const draw=()=>{const box=$('.qt-imgs',form);box.innerHTML='';form._files.forEach((f,i)=>{const d=document.createElement('div');const isImg=/^image\//.test(f.type);d.className='qt-img'+(isImg?'':' qt-doc');
+      if(isImg){const im=document.createElement('img');im.src=URL.createObjectURL(f);d.appendChild(im);}else{const s=document.createElement('span');s.textContent=f.name||'arquivo';s.title=f.name||'';d.appendChild(s);}
+      const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Tirar';x.onclick=()=>{form._files.splice(i,1);draw();};d.appendChild(x);box.appendChild(d);});};
+  const add=fs=>{if(!fs.length)return;form._files.push(...fs);draw();toast(`${fs.length} anexo(s) no pedido.`);};
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(Math.max(ta.scrollHeight,58),280)+'px';};
+  ta.value=S.filaDraft||'';ta.addEventListener('input',()=>{S.filaDraft=ta.value;grow();});
+  ta.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs);}});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
+  $('[data-fadd]',form).onclick=()=>fi.click();fi.onchange=()=>{add([...fi.files]);fi.value='';};
+  form.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();form.classList.add('drop');}});
+  form.addEventListener('dragleave',e=>{if(!form.contains(e.relatedTarget))form.classList.remove('drop');});
+  form.addEventListener('drop',e=>{form.classList.remove('drop');const fs=[...(e.dataTransfer?.files||[])];if(fs.length){e.preventDefault();add(fs);}});
+  form.addEventListener('submit',e=>{e.preventDefault();addFila(form);});grow();}
+async function addFila(form){const t=form.elements.t.value.replace(/\s+$/,'');const files=form._files||[];if(!t.trim()&&!files.length){form.elements.t.focus();return;}
+  const p=form.elements.p.value.trim().replace(/[\[\]|]/g,'');const stamp=nowStamp();const draft=S.filaDraft;S.filaDraft='';S.filaFilter='fila';
+  const ok=await filaWrite(async(cur,path)=>{const links=[];for(const f of files){const a=await saveAttachment(f,{folder:dirOf(path)});if(a)links.push(`![[${a.link}]]`);}
+    const body=t.split(/\r?\n/).map(L=>/^#{1,6}\s/.test(L)?'\\'+L:L).join('\n');
+    const block=[`## ${stamp}${p?` · [[${p}]]`:''} · na fila`,'',...(body.trim()?[body,'']:[]),...(links.length?[links.join('\n'),'']:[])].join('\n');
+    const head='# Fila para IA\n\nPedidos guardados para mandar à IA depois. O Cérebro mostra esta nota na tela "Fila para IA"; dá para editar aqui também.\n\n';
+    return (cur==null?head:cur.replace(/\s*$/,'\n\n'))+block;},files.length?`Guardado na fila com ${files.length} anexo(s).`:'Guardado na fila.');
+  if(!ok)S.filaDraft=draft;else setTimeout(()=>$('.fcomp textarea')?.focus(),0);}
+function filaItem(line){const n=S.notes.get(filaPath());return n?parseFila(n.raw).find(x=>x.line===line):null;}
+function filaClip(it,onlyText){const n=S.notes.get(filaPath());const fs=it.att.map(a=>{const f=resolveFile(a,n?n.folder:'');return f?absPath(f.path):a;});
+  return (it.proj&&!onlyText?`Projeto: ${it.proj}\n\n`:'')+it.text+(fs.length&&!onlyText?`${it.text?'\n\n':''}Anexos (arquivos no computador):\n${fs.map(x=>'- '+x).join('\n')}`:'');}
+function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);
+  return new Promise((res,rej)=>{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();ok?res():rej(new Error('cópia bloqueada'));});}
+function filaCopy(line,onlyText){const it=filaItem(line);if(!it)return;
+  copyText(filaClip(it,onlyText)).then(()=>{if(it.sent)toast('Copiado.');else toastAction('Copiado. Cole na conversa com a IA.','Marcar enviado',()=>filaToggle(line));},()=>toast('Não foi possível copiar.'));}
+function toPng(blob){if(blob.type==='image/png')return Promise.resolve(blob);
+  return createImageBitmap(blob).then(b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0);return new Promise((res,rej)=>c.toBlob(x=>x?res(x):rej(new Error('conversão falhou')),'image/png'));});}
+function copyImage(path){const f=S.files.get(String(path).toLowerCase());if(!f){toast('Arquivo não encontrado.');return;}
+  if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write){toast(isSecureContext?'Este navegador não copia imagens. Use Chrome ou Edge, ou o botão "Caminho".':'Aqui a cópia de imagem fica bloqueada (página aberta como arquivo local). Abra o Cérebro pelo site, no Chrome ou Edge, ou use "Caminho".');return;}
+  navigator.clipboard.write([new ClipboardItem({'image/png':Promise.resolve(f.get()).then(toPng)})]).then(()=>toast('Imagem copiada. Cole com Ctrl+V na conversa com a IA.'),e=>toast('Não foi possível copiar a imagem: '+e.message));}
+async function filaToggle(line){const it=filaItem(line);if(!it)return;const stamp=nowStamp();
+  await filaWrite((cur,path)=>{if(cur==null)return null;const nl=cur.includes('\r\n')?'\r\n':'\n';const ls=cur.split(/\r?\n/);
+    if(ls[it.line]!==it.head){applyText(path,cur,Date.now());keepScroll(render);toast('A nota da fila tinha mudado e foi recarregada. Clique de novo.');return null;}
+    ls[it.line]=it.head.replace(/\s*·\s*(na fila|enviado.*)\s*$/i,'')+(it.sent?' · na fila':` · enviado ${stamp}`);return ls.join(nl);},it.sent?'Voltou para a fila.':'Marcado como enviado.');}
+function filaCard(it,n){const ctx={note:n,folder:n.folder,depth:1};
+  return `<div class="fcard${it.sent?' sent':''}"><div class="fc-h"><span>${icon('clock',13)} ${esc(fmtStamp(it.stamp))}</span>${it.proj?`<span class="fc-p">${inline('[['+it.proj+']]',ctx)}</span>`:''}${it.sent?`<span class="fc-s">${icon('check',13)} enviado ${esc(fmtStamp(it.sentAt))}</span>`:''}</div>
+   ${it.text?`<div class="fc-x">${esc(it.text)}</div>`:''}
+   ${it.att.length?`<div class="fc-a">${it.att.map(a=>{const f=resolveFile(a,n.folder);const p=f?f.path:a;const img=IMG_RE.test(p)&&f;
+     return `<div class="fc-f">${img?`<div class="fc-img">${embed(a,ctx)}</div>`:`<div class="fc-doc">${icon('file',18)}<span>${esc(base(p))}</span></div>`}
+      <div class="fc-fa">${img?`<button class="btn sm" data-act="ficopy" data-file="${esc(f.path)}" title="Copia a imagem para colar na IA">${icon('copy',13)} Imagem</button>`:''}<button class="btn sm" data-act="fvcopy" data-file="${esc(p)}" title="Copia o caminho do arquivo no computador">${icon('copy',13)} Caminho</button></div></div>`;}).join('')}</div>`:''}
+   <div class="fc-acts"><button class="btn sm primary" data-act="ficlip" data-fline="${it.line}" title="Texto + caminhos completos dos anexos">${icon('copy',14)} Copiar para a IA</button>${it.text&&it.att.length?`<button class="btn sm" data-act="fitext" data-fline="${it.line}">Só o texto</button>`:''}<span class="sp"></span>
+    <button class="btn sm" data-act="fisent" data-fline="${it.line}">${it.sent?`${icon('backlink',14)} Voltar para a fila`:`${icon('check',14)} Marcar enviado`}</button></div></div>`;}
+function viewFila(v){const path=filaPath();const n=S.notes.get(path);const items=n?parseFila(n.raw):[];const f=S.filaFilter||'fila';
+  const q=items.filter(i=>!i.sent),s=items.filter(i=>i.sent).reverse();const list=f==='fila'?q:s;
+  v.innerHTML=`<div class="tasks fila"><div class="hello"><div><p class="eyebrow">Fila para IA</p><h1>${q.length} na fila</h1><p class="sub">${s.length} enviado(s) · guardado em ${esc(path.replace(/\.md$/,''))}</p></div>
+   <div class="acts">${n?`<button class="btn sm" data-go="note" data-path="${esc(path)}">${icon('file',14)} Abrir a nota</button>`:''}<div class="seg">${[['fila','Na fila'],['env','Enviados']].map(([k,l])=>`<button data-act="filaf" data-f="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div></div></div>
+   ${canWrite()?filaComposerHtml():'<div class="empty">Abra a pasta do cofre (Chrome ou Edge) para guardar pedidos.</div>'}
+   <div class="fila-list">${n?list.map(it=>filaCard(it,n)).join(''):''}${!list.length?`<div class="empty">${f==='fila'?'Nada na fila. Escreva acima o que precisa mandar para a IA, cole prints ou anexe arquivos.':'Nenhum pedido enviado ainda.'}</div>`:''}</div></div>`;
+  bindFila(v);hydrate(v);}
 function yamlVal(v){return /[:#\[\]{},&*!|>'"%@`]|^\s|\s$|^-/.test(v)?JSON.stringify(v):v;}
 function setFm(text,key,val){const m=text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);const re=new RegExp('^'+key+':.*$','m');
   if(!m){if(!val)return text;return `---\n${key}: ${yamlVal(val)}\n---\n`+text;}
@@ -1884,6 +1992,24 @@ Bem-vindo ao **cofre de demonstração** do Cérebro. Todo o conteúdo aqui é f
 Ideias rápidas vão para [[Ideias soltas]] e depois são distribuídas.
 
 #início`],
+['00_Entrada/Fila para IA.md',1,`# Fila para IA
+
+Pedidos guardados para mandar à IA depois. O Cérebro mostra esta nota na tela "Fila para IA"; dá para editar aqui também.
+
+## 2026-01-12 09:10 · [[Painel Praça das Águas]] · enviado 2026-01-12 10:02
+
+Conferir a cota do piso drenante no corte AA.
+
+## 2026-01-12 10:15 · [[Painel Praça das Águas]] · na fila
+
+Depois que a IA terminar o corte, pedir para:
+- trocar o banco de concreto por madeira na planta
+- ajustar a legenda da prancha 02
+
+## 2026-01-12 11:40 · na fila
+
+Lembrar de mandar o memorial da Casa Ipê para revisão de texto.
+`],
 ['00_Entrada/Ideias soltas.md',1,`# Ideias soltas
 
 - [ ] Testar paleta de pisos drenantes na [[Painel Praça das Águas|praça]]
@@ -2094,7 +2220,22 @@ Descreva o objetivo em uma frase.
 Seguir a rotina de [[Revisões de projeto]].`],
 ['99_Arquivo/Estudo antigo de praça.md',120,`# Estudo antigo de praça
 
-Primeira versão, substituída pelo [[Painel Praça das Águas]]. Mantida só para histórico.`]
+Primeira versão, substituída pelo [[Painel Praça das Águas]]. Mantida só para histórico.`],
+['Manual do Cérebro.md',30,`# Manual do Cérebro
+
+Este é o cofre de **demonstração**. No seu cofre, o botão **?** abre o manual completo (nota "Manual do Cérebro").
+
+## Primeiros passos
+1. Volte à tela inicial e clique em **Abrir pasta do cofre**.
+2. Escolha a pasta do Obsidian e permita ver e editar os arquivos.
+3. Use a barra da esquerda: Início, Grafo, Canvas, Locais, Tarefas, Planilhas, Horas e Buscar.
+
+## Teste aqui
+- Abra o [[Painel Praça das Águas]] e clique em **Editar**.
+- Veja o grafo com **Ctrl G** e busque com **Ctrl K**.
+- Marque a tarefa abaixo:
+
+- [ ] Tarefa de teste`]
 ];
 const DEMO_CANVAS={nodes:[
  {id:'g1',type:'group',x:-40,y:-40,width:760,height:520,label:'Praça das Águas — ideia',color:'5'},
@@ -2168,6 +2309,7 @@ document.addEventListener('click',e=>{
     else if(k==='back')back();else if(k==='fwd')fwd();else if(k==='menu')document.body.classList.toggle('side-open');
     else if(k==='split')toggleSplit();else if(k==='closeDrawer'){if(S.editing&&S.editing.where==='drawer'&&!leaveEdit())return;const d=$('#drawer');if(d){d.hidden=true;$$('.cn.sel').forEach(x=>x.classList.remove('sel'));}}
     else if(k==='popout')popOut(act.dataset.path);
+    else if(k==='manual'){const m=S.notes&&S.notes.size?resolveNote('Manual do Cérebro'):null;if(m)go('note',{path:m.path});else window.open('https://github.com/rubensaugustoarq-dev/cerebro#readme','_blank','noopener');}
     else if(k==='timer')timerToggle();
     else if(k==='addhours')addHoursManual();
     else if(k==='taskscope'){S.taskScope=act.dataset.scope;render();}
@@ -2177,7 +2319,11 @@ document.addEventListener('click',e=>{
     else if(k==='sfexp')go('file',{path:act.dataset.file,page:S.sideFile&&S.sideFile.page});
     else if(k==='fvtab')openFile(act.dataset.file);
     else if(k==='fvdown'){const f=S.files.get(act.dataset.file.toLowerCase());if(f)blobUrl(f,false).then(u=>{const l=document.createElement('a');l.href=u;l.download=base(f.path);document.body.appendChild(l);l.click();l.remove();});}
-    else if(k==='fvcopy'){navigator.clipboard.writeText(S.vault+'\\'+act.dataset.file.replace(/\//g,'\\')).then(()=>toast('Caminho copiado. Cole na barra do Explorer.'),()=>toast('Não foi possível copiar.'));}
+    else if(k==='fvcopy'){copyText(absPath(act.dataset.file)).then(()=>toast(S_CFG.caminhoCofre?'Caminho copiado.':'Caminho copiado (relativo: informe "caminhoCofre" no cerebro.config.json para o caminho completo).'),()=>toast('Não foi possível copiar.'));}
+    else if(k==='filaf'){S.filaFilter=act.dataset.f;render();}
+    else if(k==='ficopy')copyImage(act.dataset.file);
+    else if(k==='ficlip'||k==='fitext')filaCopy(+act.dataset.fline,k==='fitext');
+    else if(k==='fisent')filaToggle(+act.dataset.fline);
     else if(k==='showmap'){const c=act.closest('.loc');const box=c.querySelector('.loc-map');box.hidden=false;box.innerHTML=mapFrame(c.dataset.src);act.remove();}
     else if(k==='loadmap'){const box=act.closest('.pmap');box.innerHTML=mapFrame(box.dataset.src);}
     else if(k==='automaps'){S.autoMaps=act.checked;store.set('automaps',S.autoMaps?'1':'0');render();}
@@ -2213,7 +2359,7 @@ async function initWelcome(){
   if(h){rb.hidden=false;rb.innerHTML=`${icon('refresh',17)} Reabrir “${esc(h.name)}”`;}else rb.hidden=true;}
 $('#btnOpen').onclick=openFolder;$('#btnReopen').onclick=reopen;$('#btnDemo').onclick=loadDemo;
 $('#railLogo').innerHTML=icon('brain',21,1.8);
-$$('.rbtn[data-rail]').forEach(b=>{const m={home:'home',graph:'graph',canvases:'canvas',places:'pin',sheets:'table',hours:'clock',tasks:'tasks',search:'search',reload:'refresh',switch:'swap'};b.innerHTML=icon(m[b.dataset.rail],20);});
+$$('.rbtn[data-rail]').forEach(b=>{const m={home:'home',graph:'graph',canvases:'canvas',places:'pin',sheets:'table',hours:'clock',tasks:'tasks',fila:'send',search:'search',reload:'refresh',switch:'swap',manual:'help'};b.innerHTML=icon(m[b.dataset.rail],20);});
 $('#vaultIc').innerHTML=icon('brain',19);$('#fIc').innerHTML=icon('search',15);
 $('#roPill').innerHTML=`${icon('lock',12)} Somente leitura`;
 $('#menuBtn').innerHTML=icon('menu',19);$('#backBtn').innerHTML=icon('left',19);$('#fwdBtn').innerHTML=icon('right',19);$('#splitBtn').innerHTML=icon('columns',19);
